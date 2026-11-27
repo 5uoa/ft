@@ -85,7 +85,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "==> 构建 release（版本 $VERSION，最低 macOS $MACOSX_DEPLOYMENT_TARGET）"
+echo "==> 构建 release（版本 ${VERSION}，最低 macOS ${MACOSX_DEPLOYMENT_TARGET}）"
 if [ "$UNIVERSAL" -eq 1 ]; then
   rustup target add aarch64-apple-darwin x86_64-apple-darwin
   cargo build --release --target aarch64-apple-darwin
@@ -133,7 +133,7 @@ sign_file() {
   fi
 }
 
-echo "==> 签名（$SIGN_ID）"
+echo "==> 签名（${SIGN_ID}）"
 sign_file "$APP"
 codesign --verify --strict "$APP"
 
