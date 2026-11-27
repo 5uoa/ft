@@ -1,0 +1,36 @@
+[package]
+name = "ft"
+version = "0.1.0"
+edition = "2021"
+description = "Cross-platform file transfer over TCP: resume, SHA-256 verification, zstd compression"
+
+[lib]
+name = "ft"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ft"
+path = "src/main.rs"
+
+# 图形界面独立可执行文件：Windows 下为 GUI 子系统，双击不弹控制台
+[[bin]]
+name = "ft-gui"
+path = "src/bin/ft-gui.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+eframe = "0.37.0"
+if-addrs = "0.15.0"
+indicatif = "0.17"
+rfd = "0.18.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+walkdir = "2"
+zstd = "0.13"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
