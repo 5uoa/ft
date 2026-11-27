@@ -44,6 +44,7 @@ macOS 需要 `.app` 应用包才能做到双击纯 GUI，使用仓库内脚本�
 ```bash
 bash packaging/macos/package.sh             # 仅当前架构
 bash packaging/macos/package.sh --universal # 同时支持 Apple Silicon 与 Intel
+bash packaging/macos/package.sh --dmg       # 额外生成 DMG
 ```
 
 产物：
@@ -52,9 +53,17 @@ bash packaging/macos/package.sh --universal # 同时支持 Apple Silicon 与 Int
 dist/ft-macos/ft          # 命令行工具
 dist/ft-macos/ft-gui.app  # 双击运行的图形界面
 dist/ft-macos.zip         # 上述两者的压缩包
+dist/ft-macos.dmg         # DMG（使用 --dmg 时）
 ```
 
-脚本会完成 release 构建、`.app` 组装、ad-hoc 签名和 zip 打包。首次从网络下载后如被 Gatekeeper 拦截，执行：
+脚本会完成 release 构建、`.app` 组装、签名和 zip/DMG 打包。默认使用 ad-hoc 签名；正式分发可指定 Developer ID：
+
+```bash
+bash packaging/macos/package.sh --universal --dmg \
+  --sign "Developer ID Application: 你的名字 (TEAMID)"
+```
+
+也可用环境变量 `CODESIGN_IDENTITY` 指定证书，用 `MACOSX_DEPLOYMENT_TARGET` 指定最低系统版本（默认 11.0）。首次从网络下载后如被 Gatekeeper 拦截，执行：
 
 ```bash
 xattr -dr com.apple.quarantine dist/ft-macos/ft-gui.app
