@@ -1,13 +1,14 @@
 # ft 文件传输
 
-跨平台（Windows / macOS）的 TCP 文件收发工具，同时提供命令行与原生图形界面。支持断点续传、SHA-256 校验、多连接并发和 zstd 分块压缩。
+跨平台（Windows / macOS / Android）的 TCP 文件收发工具，同时提供命令行与原生图形界面。支持断点续传、SHA-256 校验、多连接并发和 zstd 分块压缩。
 
-同一份源码构建两个程序：
+同一份源码构建三个程序：
 
 | 程序 | 平台 | 说明 |
 | --- | --- | --- |
 | `ft` / `ft.exe` | Windows / macOS | 命令行工具，脚本友好 |
 | `ft-gui` / `ft-gui.exe` / `ft-gui.app` | Windows / macOS | 图形界面，双击运行，不弹出控制台 |
+| `ft-*.apk` | Android 8.0+ | 原生客户端，可与桌面端互相收发 |
 
 ## 特性
 
@@ -69,6 +70,17 @@ bash packaging/macos/package.sh --universal --dmg \
 xattr -dr com.apple.quarantine dist/ft-macos/ft-gui.app
 ```
 
+### Android
+
+Android 客户端位于 `android/`，使用 Kotlin + Jetpack Compose，协议与桌面端 v1 互通。需要 JDK 17 与 Android SDK（platforms/android-35）：
+
+```bash
+cd android
+./gradlew :app:assembleDebug
+```
+
+产物：`android/app/build/outputs/apk/debug/app-debug.apk`（最低 Android 8.0 / API 26）。用 `adb install -r` 或直接把 APK 传到手机安装。
+
 ## 命令行用法
 
 ```bash
@@ -116,6 +128,14 @@ ft gui
 - 传输过程中可点击「停止」立即中断；接收端保留 `.ftpart`，下次可继续。
 
 接收页默认保存目录为 `~/Downloads`（Windows 为 `%USERPROFILE%\Downloads`），文件选择框从用户主目录开始。
+
+## Android 客户端
+
+- **发送页**：通过系统文件选择器添加文件或整个目录，填写桌面端地址（如 `192.168.1.10:9000`），点击「开始发送」。
+- **接收页**：设置监听端口并选择保存目录（SAF），点击「开始监听」；页面会列出本机可分享地址，点击复制后发给桌面端。
+- 接收时先写入应用私有目录，SHA-256 校验通过后才复制到所选目录，`.ftpart` 用于断点续传。
+- 传输期间以前台服务保活，通知栏可停止任务。
+- **暂不支持 zstd**：Android 端未引入 zstd 依赖，收到压缩传输会明确拒绝。从桌面端发送到手机时请关闭压缩（不要加 `-c`）。
 
 ## 跨网络使用（Tailscale / ZeroTier）
 
@@ -187,6 +207,8 @@ src/
 packaging/macos/
   package.sh    macOS 构建与 .app 打包脚本
   Info.plist    应用包元信息
+android/
+  app/          Kotlin + Compose 客户端（协议实现、前台服务、SAF 读写）
 ```
 
 ## 常见问题
